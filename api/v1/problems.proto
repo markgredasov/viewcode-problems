@@ -1,0 +1,183 @@
+syntax = "proto3";
+
+package problems.v1;
+
+import "api/v1/common.proto";
+import "google/protobuf/field_mask.proto";
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/markgredasov/viewcode-problems/pkg/api/problems/v1;problemsv1";
+
+enum Difficulty {
+  DIFFICULTY_UNSPECIFIED = 0;
+  DIFFICULTY_EASY = 1;
+  DIFFICULTY_MEDIUM = 2;
+  DIFFICULTY_HARD = 3;
+}
+
+enum Category {
+  CATEGORY_UNSPECIFIED = 0;
+  CATEGORY_ARRAY = 1;
+  CATEGORY_HASH_MAP = 2;
+  CATEGORY_TWO_POINTERS = 3;
+  CATEGORY_STACK = 4;
+  CATEGORY_BINARY_SEARCH = 5;
+  CATEGORY_SLIDING_WINDOW = 6;
+  CATEGORY_LINKED_LIST = 7;
+  CATEGORY_TREE = 8;
+  CATEGORY_TRIE = 9;
+  CATEGORY_BACKTRACKING = 10;
+  CATEGORY_HEAP = 11;
+  CATEGORY_GRAPH = 12;
+  CATEGORY_DYNAMIC_PROGRAMMING_1D = 13;
+  CATEGORY_BIT_MANIPULATION = 14;
+  CATEGORY_MATH = 15;
+  CATEGORY_DYNAMIC_PROGRAMMING_2D = 16;
+  CATEGORY_ADVANCED_GRAPH = 17;
+  CATEGORY_GREEDY = 18;
+  CATEGORY_INTERVAL = 19;
+}
+
+message Example {
+  string input = 1;
+  string output = 2;
+  string explanation = 3;
+}
+
+message LanguageTemplate {
+  common.v1.Language language = 1;
+  string code_template = 2;
+}
+
+message ProblemSummary {
+  string id = 1;
+  string slug = 2;
+  string name = 3;
+  Difficulty difficulty = 4;
+  repeated Category categories = 5;
+  repeated common.v1.Language languages = 6; 
+  bool is_published = 7;
+}
+
+message Problem {
+  string id = 1;
+  string slug = 2;
+  string name = 3;
+  string description = 4;
+  Difficulty difficulty = 5;
+  repeated Category categories = 6;
+  repeated Example examples = 7;
+  repeated LanguageTemplate languages = 8;
+  bool is_published = 9;
+  google.protobuf.Timestamp created_at = 10;
+  google.protobuf.Timestamp updated_at = 11;
+}
+
+message ProblemFilter {
+  repeated Difficulty difficulties = 1;  
+  repeated Category categories = 2;      
+  common.v1.Language language = 3;       
+  string name_query = 4;
+}
+
+service ProblemService {
+  rpc ListProblems(ListProblemsRequest) returns (ListProblemsResponse);
+  rpc GetProblem(GetProblemRequest) returns (GetProblemResponse);
+}
+
+message ListProblemsRequest {
+  int32 page_size = 1;
+  string page_token = 2;
+  ProblemFilter filter = 3;
+}
+
+message ListProblemsResponse {
+  repeated ProblemSummary problems = 1;
+  string next_page_token = 2;
+}
+
+message GetProblemRequest {
+  string slug = 1;
+}
+
+message GetProblemResponse {
+  Problem problem = 1;
+}
+
+message LanguageConfig {
+  common.v1.Language language = 1;
+  string code_template = 2;
+  string tests_code = 3;
+  int32 expected_tests = 4;
+  common.v1.ExecutionLimits limits = 5;
+  google.protobuf.Timestamp updated_at = 6;
+}
+
+message AdminProblem {
+  Problem problem = 1;
+  repeated LanguageConfig language_configs = 2;
+}
+
+enum PublicationFilter {
+  PUBLICATION_FILTER_ANY = 0; // easyp:disable ENUM_ZERO_VALUE_SUFFIX
+  PUBLICATION_FILTER_PUBLISHED = 1;
+  PUBLICATION_FILTER_DRAFT = 2;
+}
+
+service ProblemAdminService {
+  rpc CreateProblem(AdminCreateProblemRequest) returns (AdminProblem); // easyp:disable RPC_REQUEST_RESPONSE_UNIQUE
+  rpc SetProblemPublished(AdminSetProblemPublishedRequest) returns (AdminProblem); // easyp:disable RPC_REQUEST_RESPONSE_UNIQUE
+  rpc DeleteProblem(AdminDeleteProblemRequest) returns (AdminDeleteProblemResponse);
+  rpc ListProblems(AdminListProblemsRequest) returns (AdminListProblemsResponse);
+  rpc GetProblem(AdminGetProblemRequest) returns (AdminProblem); // easyp:disable RPC_REQUEST_RESPONSE_UNIQUE
+  rpc UpsertLanguageConfig(AdminUpsertLanguageConfigRequest) returns (LanguageConfig); // easyp:disable RPC_REQUEST_RESPONSE_UNIQUE
+  rpc DeleteLanguageConfig(AdminDeleteLanguageConfigRequest) returns (AdminDeleteLanguageConfigResponse);
+}
+
+message AdminCreateProblemRequest {
+  string slug = 1;
+  string name = 2;
+  string description = 3;
+  Difficulty difficulty = 4;
+  repeated Category categories = 5;
+  repeated Example examples = 6;
+}
+
+message AdminSetProblemPublishedRequest {
+  string id = 1;
+  bool published = 2;
+}
+
+message AdminDeleteProblemRequest {
+  string id = 1;
+}
+
+message AdminDeleteProblemResponse {}
+
+message AdminListProblemsRequest {
+  int32 page_size = 1;
+  string page_token = 2;
+  ProblemFilter filter = 3;
+  PublicationFilter publication = 4;
+}
+
+message AdminListProblemsResponse {
+  repeated ProblemSummary problems = 1;
+  string next_page_token = 2;
+}
+
+message AdminGetProblemRequest {
+  string id = 1;
+}
+
+message AdminUpsertLanguageConfigRequest {
+  string problem_id = 1;
+  LanguageConfig config = 2;
+}
+
+message AdminDeleteLanguageConfigRequest {
+  string problem_id = 1;
+  common.v1.Language language = 2;
+}
+
+message AdminDeleteLanguageConfigResponse {}
