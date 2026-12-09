@@ -7,18 +7,18 @@ import (
 
 	"github.com/google/uuid"
 
-	errs "github.com/markgredasov/viewcode-problems/internal/errors"
-	"github.com/markgredasov/viewcode-problems/internal/model"
+	errs "github.com/markgredasov/viewcode-platform/errors"
+	"github.com/markgredasov/viewcode-problems/internal/domain"
 )
 
-func (s *VerificationsService) Create(ctx context.Context, verification model.Verification, format, codeTemplate *string) (model.Verification, error) {
+func (s *Service) Create(ctx context.Context, verification domain.Verification, format, codeTemplate *string) (domain.Verification, error) {
 	if format == nil {
-		return model.Verification{}, fmt.Errorf("no format provided: %w", errs.ErrInvalidArgument)
+		return domain.Verification{}, fmt.Errorf("no format provided: %w", errs.ErrInvalidArgument)
 	}
 
 	if codeTemplate != nil {
 		if err := verification.WithCodeTemplate(codeTemplate); err != nil {
-			return model.Verification{}, err
+			return domain.Verification{}, err
 		}
 	}
 
@@ -29,22 +29,22 @@ func (s *VerificationsService) Create(ctx context.Context, verification model.Ve
 	case "base64":
 		b, err := base64.StdEncoding.DecodeString(verification.Code.String())
 		if err != nil {
-			return model.Verification{}, fmt.Errorf("decode code value: %w", errs.ErrInvalidArgument)
+			return domain.Verification{}, fmt.Errorf("decode code value: %w", errs.ErrInvalidArgument)
 		}
 
-		decoded, err := model.NewCode(string(b))
+		decoded, err := domain.NewCode(string(b))
 		if err != nil {
-			return model.Verification{}, err
+			return domain.Verification{}, err
 		}
 
 		verification.Code = decoded
 
 		if verification.CodeTemplate != nil {
-			return s.verificationsRepository.CreateWithCodeTemplate(ctx, verification)
+			return s.repo.CreateWithCodeTemplate(ctx, verification)
 		}
 
-		return s.verificationsRepository.Create(ctx, verification)
+		return s.repo.Create(ctx, verification)
 	default:
-		return model.Verification{}, fmt.Errorf("invalid format: %w", errs.ErrInvalidArgument)
+		return domain.Verification{}, fmt.Errorf("invalid format: %w", errs.ErrInvalidArgument)
 	}
 }

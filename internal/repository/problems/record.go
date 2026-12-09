@@ -3,11 +3,11 @@ package problemsrepo
 import (
 	"time"
 
-	errs "github.com/markgredasov/viewcode-problems/internal/errors"
-	"github.com/markgredasov/viewcode-problems/internal/model"
+	errs "github.com/markgredasov/viewcode-platform/errors"
+	"github.com/markgredasov/viewcode-problems/internal/domain"
 )
 
-type ProblemRecord struct {
+type record struct {
 	ProblemID   string    `db:"id"`
 	Name        string    `db:"name"`
 	Description string    `db:"description"`
@@ -17,27 +17,27 @@ type ProblemRecord struct {
 	Categories  []string  `db:"categories"`
 }
 
-func toModel(pr ProblemRecord) (model.Problem, error) {
-	problem, err := model.NewProblem(
-		pr.ProblemID,
-		pr.Name,
-		pr.Description,
-		pr.CreatedAt,
-		pr.Languages,
-		pr.Complexity,
-		pr.Categories,
+func toDomain(r record) (domain.Problem, error) {
+	problem, err := domain.NewProblem(
+		r.ProblemID,
+		r.Name,
+		r.Description,
+		r.CreatedAt,
+		r.Languages,
+		r.Complexity,
+		r.Categories,
 	)
 	if err != nil {
-		return model.Problem{}, err
+		return domain.Problem{}, err
 	}
 
 	return problem, nil
 }
 
-func toModels(r []ProblemRecord) ([]model.Problem, error) {
-	problems := make([]model.Problem, len(r))
+func toDomains(r []record) ([]domain.Problem, error) {
+	problems := make([]domain.Problem, len(r))
 	for i := range r {
-		problem, err := toModel(r[i])
+		problem, err := toDomain(r[i])
 		if err != nil {
 			return nil, errs.Internal("scan model", err)
 		}

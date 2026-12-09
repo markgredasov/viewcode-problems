@@ -7,9 +7,9 @@ import (
 	"os/signal"
 	"syscall"
 
+	"github.com/markgredasov/viewcode-platform/logger"
 	"github.com/markgredasov/viewcode-problems/internal/app"
 	"github.com/markgredasov/viewcode-problems/internal/app/closer"
-	"github.com/markgredasov/viewcode-problems/internal/platform/logger"
 )
 
 // @title 		  viewcode
@@ -28,7 +28,7 @@ func main() {
 	defer cancel()
 
 	logConfig := logger.NewConfigMust()
-	log, err := logger.NewLogger(logConfig)
+	log, err := logger.New(logConfig)
 	if err != nil {
 		fmt.Println("failed to initialize logger:", err)
 		return

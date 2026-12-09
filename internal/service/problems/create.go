@@ -3,7 +3,7 @@ package problemservice
 import (
 	"context"
 
-	"github.com/markgredasov/viewcode-problems/internal/model"
+	"github.com/markgredasov/viewcode-problems/internal/domain"
 )
 
 func (s *ProblemsService) Create(
@@ -12,20 +12,20 @@ func (s *ProblemsService) Create(
 	description string,
 	complexity string,
 	categories []string,
-) (model.Problem, error) {
-	problem, err := model.NewProblemUnitialized(name, description)
+) (domain.Problem, error) {
+	problem, err := domain.NewProblemUnitialized(name, description)
 	if err != nil {
-		return model.Problem{}, err
+		return domain.Problem{}, err
 	}
 
-	complexityRate, err := model.NewComplexity(complexity)
+	complexityRate, err := domain.NewComplexity(complexity)
 	if err != nil {
-		return model.Problem{}, err
+		return domain.Problem{}, err
 	}
 
-	categoryValueObjects, err := model.ConvertToValueObjsArray(categories, model.NewCategory)
+	categoryValueObjects, err := domain.ConvertToValueObjsArray(categories, domain.NewCategory)
 	if err != nil {
-		return model.Problem{}, err
+		return domain.Problem{}, err
 	}
 
 	problem.WithComplexityRate(complexityRate)

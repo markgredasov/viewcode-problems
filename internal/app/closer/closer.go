@@ -7,7 +7,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/markgredasov/viewcode-problems/internal/platform/logger"
+	"github.com/markgredasov/viewcode-platform/logger"
 )
 
 type closeFn struct {

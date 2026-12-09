@@ -9,37 +9,37 @@ import (
 	submissions_v1 "github.com/markgredasov/viewcode-submissions/pkg/api/v1"
 	"google.golang.org/grpc"
 
-	errs "github.com/markgredasov/viewcode-problems/internal/errors"
-	"github.com/markgredasov/viewcode-problems/internal/model"
-	"github.com/markgredasov/viewcode-problems/internal/model/submission"
+	errs "github.com/markgredasov/viewcode-platform/errors"
+	"github.com/markgredasov/viewcode-problems/internal/domain"
+	"github.com/markgredasov/viewcode-problems/internal/domain/submission"
 )
 
 var (
-	languageModelToGRPCModel = map[model.Language]submissions_v1.Language{
-		model.LanguageGo:         submissions_v1.Language_LANGUAGE_GO,
-		model.LanguagePython:     submissions_v1.Language_LANGUAGE_PYTHON,
-		model.LanguageJava:       submissions_v1.Language_LANGUAGE_JAVA,
-		model.LanguageCpp:        submissions_v1.Language_LANGUAGE_CPP,
-		model.LanguageJavaScript: submissions_v1.Language_LANGUAGE_JAVA_SCRIPT,
-		model.LanguageTypeScript: submissions_v1.Language_LANGUAGE_TYPE_SCRIPT,
-		model.LanguageCSharp:     submissions_v1.Language_LANGUAGE_CSHARP,
-		model.LanguageKotlin:     submissions_v1.Language_LANGUAGE_KOTLIN,
-		model.LanguageSwift:      submissions_v1.Language_LANGUAGE_SWIFT,
-		model.LanguageRust:       submissions_v1.Language_LANGUAGE_RUST,
+	languageModelToGRPCModel = map[domain.Language]submissions_v1.Language{
+		domain.LanguageGo:         submissions_v1.Language_LANGUAGE_GO,
+		domain.LanguagePython:     submissions_v1.Language_LANGUAGE_PYTHON,
+		domain.LanguageJava:       submissions_v1.Language_LANGUAGE_JAVA,
+		domain.LanguageCpp:        submissions_v1.Language_LANGUAGE_CPP,
+		domain.LanguageJavaScript: submissions_v1.Language_LANGUAGE_JAVA_SCRIPT,
+		domain.LanguageTypeScript: submissions_v1.Language_LANGUAGE_TYPE_SCRIPT,
+		domain.LanguageCSharp:     submissions_v1.Language_LANGUAGE_CSHARP,
+		domain.LanguageKotlin:     submissions_v1.Language_LANGUAGE_KOTLIN,
+		domain.LanguageSwift:      submissions_v1.Language_LANGUAGE_SWIFT,
+		domain.LanguageRust:       submissions_v1.Language_LANGUAGE_RUST,
 	}
 
 	//nolint:exhaustive // unspecified not needed in map
-	languageGRPCModelToModel = map[submissions_v1.Language]model.Language{
-		submissions_v1.Language_LANGUAGE_GO:          model.LanguageGo,
-		submissions_v1.Language_LANGUAGE_PYTHON:      model.LanguagePython,
-		submissions_v1.Language_LANGUAGE_JAVA:        model.LanguageJava,
-		submissions_v1.Language_LANGUAGE_CPP:         model.LanguageCpp,
-		submissions_v1.Language_LANGUAGE_JAVA_SCRIPT: model.LanguageJavaScript,
-		submissions_v1.Language_LANGUAGE_TYPE_SCRIPT: model.LanguageTypeScript,
-		submissions_v1.Language_LANGUAGE_CSHARP:      model.LanguageCSharp,
-		submissions_v1.Language_LANGUAGE_KOTLIN:      model.LanguageKotlin,
-		submissions_v1.Language_LANGUAGE_SWIFT:       model.LanguageSwift,
-		submissions_v1.Language_LANGUAGE_RUST:        model.LanguageRust,
+	languageGRPCModelToModel = map[submissions_v1.Language]domain.Language{
+		submissions_v1.Language_LANGUAGE_GO:          domain.LanguageGo,
+		submissions_v1.Language_LANGUAGE_PYTHON:      domain.LanguagePython,
+		submissions_v1.Language_LANGUAGE_JAVA:        domain.LanguageJava,
+		submissions_v1.Language_LANGUAGE_CPP:         domain.LanguageCpp,
+		submissions_v1.Language_LANGUAGE_JAVA_SCRIPT: domain.LanguageJavaScript,
+		submissions_v1.Language_LANGUAGE_TYPE_SCRIPT: domain.LanguageTypeScript,
+		submissions_v1.Language_LANGUAGE_CSHARP:      domain.LanguageCSharp,
+		submissions_v1.Language_LANGUAGE_KOTLIN:      domain.LanguageKotlin,
+		submissions_v1.Language_LANGUAGE_SWIFT:       domain.LanguageSwift,
+		submissions_v1.Language_LANGUAGE_RUST:        domain.LanguageRust,
 	}
 
 	statusModelToGRPCModel = map[submission.Status]submissions_v1.Status{
@@ -82,15 +82,15 @@ func (a *Adapter) Close() error {
 }
 
 func (a *Adapter) CreateSubmission(ctx context.Context, userID, problemID string,
-	testsTotal int, language model.Language,
+	testsTotal int, language domain.Language,
 ) (submission.Submission, error) {
 	lang, ok := languageModelToGRPCModel[language]
 	if !ok {
-		return submission.Submission{}, errs.InvalidRequest(fmt.Sprintf("convert language to grpc model: %s", language))
+		return submission.Submission{}, errs.InvalidArgument(fmt.Sprintf("convert language to grpc model: %s", language))
 	}
 
 	if testsTotal < math.MinInt32 || testsTotal > math.MaxInt32 {
-		return submission.Submission{}, errs.InvalidRequest(fmt.Sprintf("cannot convert testsTotal=%d to int32", testsTotal))
+		return submission.Submission{}, errs.InvalidArgument(fmt.Sprintf("cannot convert testsTotal=%d to int32", testsTotal))
 	}
 
 	request := &submissions_v1.CreateRequest{
@@ -126,11 +126,11 @@ func (a *Adapter) SetResult(ctx context.Context, id string, status submission.St
 ) (submission.Submission, error) {
 	stat, ok := statusModelToGRPCModel[status]
 	if !ok {
-		return submission.Submission{}, errs.InvalidRequest(fmt.Sprintf("convert status to grpc model: %s", status.String()))
+		return submission.Submission{}, errs.InvalidArgument(fmt.Sprintf("convert status to grpc model: %s", status.String()))
 	}
 
 	if testsPassed < math.MinInt32 || testsPassed > math.MaxInt32 {
-		return submission.Submission{}, errs.InvalidRequest(fmt.Sprintf("cannot convert testsPassed=%d to int32", testsPassed))
+		return submission.Submission{}, errs.InvalidArgument(fmt.Sprintf("cannot convert testsPassed=%d to int32", testsPassed))
 	}
 
 	request := &submissions_v1.SetResultRequest{

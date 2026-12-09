@@ -3,22 +3,21 @@ package verificationservice
 import (
 	"context"
 	"fmt"
+	"uuid"
 
-	"github.com/google/uuid"
-
-	errs "github.com/markgredasov/viewcode-problems/internal/errors"
-	"github.com/markgredasov/viewcode-problems/internal/model"
+	errs "github.com/markgredasov/viewcode-platform/errors"
+	"github.com/markgredasov/viewcode-problems/internal/domain"
 )
 
-func (s *VerificationsService) GetByProblemIDAndLanguage(ctx context.Context, problemID, language string) (model.Verification, error) {
-	languageValueObj, err := model.NewLanguage(language)
+func (s *Service) GetByProblemIDAndLanguage(ctx context.Context, problemID, language string) (domain.Verification, error) {
+	languageValueObj, err := domain.NewLanguage(language)
 	if err != nil {
-		return model.Verification{}, err
+		return domain.Verification{}, err
 	}
 
 	if _, err = uuid.Parse(problemID); err != nil {
-		return model.Verification{}, fmt.Errorf("invalid uuid: %w: %w", err, errs.ErrInvalidArgument)
+		return domain.Verification{}, fmt.Errorf("invalid uuid: %w: %w", err, errs.ErrInvalidArgument)
 	}
 
-	return s.verificationsRepository.GetByProblemIDAndLanguage(ctx, problemID, languageValueObj)
+	return s.repo.GetByProblemIDAndLanguage(ctx, problemID, languageValueObj)
 }

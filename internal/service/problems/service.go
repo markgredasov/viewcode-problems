@@ -3,7 +3,7 @@ package problemservice
 import (
 	"context"
 
-	"github.com/markgredasov/viewcode-problems/internal/model"
+	"github.com/markgredasov/viewcode-problems/internal/domain"
 )
 
 type ProblemsService struct {
@@ -11,9 +11,9 @@ type ProblemsService struct {
 }
 
 type ProblemsRepository interface {
-	Create(ctx context.Context, problem model.Problem) (model.Problem, error)
-	GetAll(ctx context.Context, complexity string, categories []string) ([]model.Problem, error)
-	GetByID(ctx context.Context, id string) (model.Problem, error)
+	Create(ctx context.Context, problem domain.Problem) (domain.Problem, error)
+	GetAll(ctx context.Context, complexity string, categories []string) ([]domain.Problem, error)
+	GetByID(ctx context.Context, id string) (domain.Problem, error)
 	Delete(ctx context.Context, id string) error
 }
 

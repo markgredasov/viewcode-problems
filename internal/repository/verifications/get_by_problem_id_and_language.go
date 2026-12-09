@@ -7,12 +7,12 @@ import (
 
 	"github.com/jackc/pgx/v5"
 
-	errs "github.com/markgredasov/viewcode-problems/internal/errors"
-	"github.com/markgredasov/viewcode-problems/internal/model"
+	errs "github.com/markgredasov/viewcode-platform/errors"
+	"github.com/markgredasov/viewcode-problems/internal/domain"
 	dbpostgres "github.com/markgredasov/viewcode-problems/internal/platform/database/postgres"
 )
 
-func (r *CodeVerificationRepository) GetByProblemIDAndLanguage(ctx context.Context, problemID string, language model.Language) (model.Verification, error) {
+func (r *CodeVerificationRepository) GetByProblemIDAndLanguage(ctx context.Context, problemID string, language domain.Language) (domain.Verification, error) {
 	sqlQuery := `
 		SELECT id, problem_id, tests_code, created_at, total_number, lang, code_template
 		FROM public.code_verification
@@ -23,17 +23,17 @@ func (r *CodeVerificationRepository) GetByProblemIDAndLanguage(ctx context.Conte
 
 	rows, err := conn.Query(ctx, sqlQuery, problemID, language.String())
 	if err != nil {
-		return model.Verification{}, errs.Internal("rows query", err)
+		return domain.Verification{}, errs.Internal("rows query", err)
 	}
 
-	rec, err := pgx.CollectOneRow(rows, pgx.RowToStructByName[VerificationRecord])
+	rec, err := pgx.CollectOneRow(rows, pgx.RowToStructByName[record])
 	if err != nil {
 		if errors.Is(err, pgx.ErrNoRows) {
 			msg := fmt.Sprintf("no verifications for problem_id=%s and language=%s found", problemID, language.String())
-			return model.Verification{}, errs.NotFound(msg)
+			return domain.Verification{}, errs.NotFound(msg)
 		}
-		return model.Verification{}, errs.Internal("row scan", err)
+		return domain.Verification{}, errs.Internal("row scan", err)
 	}
 
-	return toModel(rec)
+	return toDomain(rec)
 }

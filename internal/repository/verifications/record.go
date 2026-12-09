@@ -3,10 +3,10 @@ package verificationrepo
 import (
 	"time"
 
-	"github.com/markgredasov/viewcode-problems/internal/model"
+	"github.com/markgredasov/viewcode-problems/internal/domain"
 )
 
-type VerificationRecord struct {
+type record struct {
 	ID           string    `db:"id"`
 	ProblemID    string    `db:"problem_id"`
 	Code         string    `db:"tests_code"`
@@ -16,14 +16,14 @@ type VerificationRecord struct {
 	CodeTemplate *string   `db:"code_template"`
 }
 
-func toModel(r VerificationRecord) (model.Verification, error) {
-	verificationModel, err := model.NewVerification(r.ID, r.ProblemID, r.Code, r.Language, r.CreatedAt, r.TestsNumber)
+func toDomain(r record) (domain.Verification, error) {
+	verificationModel, err := domain.NewVerification(r.ID, r.ProblemID, r.Code, r.Language, r.CreatedAt, r.TestsNumber)
 	if err != nil {
-		return model.Verification{}, err
+		return domain.Verification{}, err
 	}
 
 	if err = verificationModel.WithCodeTemplate(r.CodeTemplate); err != nil {
-		return model.Verification{}, err
+		return domain.Verification{}, err
 	}
 
 	return verificationModel, nil

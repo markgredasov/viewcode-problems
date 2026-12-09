@@ -4,7 +4,7 @@ import (
 	"context"
 	"fmt"
 
-	errs "github.com/markgredasov/viewcode-problems/internal/errors"
+	errs "github.com/markgredasov/viewcode-platform/errors"
 	dbpostgres "github.com/markgredasov/viewcode-problems/internal/platform/database/postgres"
 )
 
