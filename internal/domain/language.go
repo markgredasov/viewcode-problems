@@ -9,22 +9,23 @@ import (
 type Language string
 
 const (
-	LanguageGo         = Language("go")
-	LanguagePython     = Language("py")
-	LanguageJava       = Language("java")
-	LanguageCpp        = Language("cpp")
-	LanguageJavaScript = Language("js")
-	LanguageTypeScript = Language("ts")
-	LanguageCSharp     = Language("csharp")
-	LanguageKotlin     = Language("ko")
-	LanguageSwift      = Language("sw")
-	LanguageRust       = Language("rust")
+	LanguageGo         Language = "go"
+	LanguagePython     Language = "py"
+	LanguageJava       Language = "java"
+	LanguageCpp        Language = "cpp"
+	LanguageJavaScript Language = "js"
+	LanguageTypeScript Language = "ts"
+	LanguageCSharp     Language = "csharp"
+	LanguageKotlin     Language = "ko"
+	LanguageSwift      Language = "sw"
+	LanguageRust       Language = "rust"
 )
 
-func NewLanguage(lang string) (Language, error) {
-	language := Language(lang)
+func NewLanguage(l string) (Language, error) {
+	language := Language(l)
 	if !language.IsValid() {
-		return "", fmt.Errorf("invalid language: %s: %w", lang, errs.ErrInvalidArgument)
+		msg := fmt.Sprintf("invalid language: %s", l)
+		return "", errs.Validation(msg)
 	}
 
 	return language, nil

@@ -23,3 +23,8 @@ tasks:
     desc: "Откатиться на одну миграцию назад"
     cmds:
       - goose postgres "host=${POSTGRES_HOST} user=${POSTGRES_USER} database=${POSTGRES_DB} password=${POSTGRES_PASSWORD} sslmode=disable" -dir ${PROJECT_ROOT}/migrations -v down
+
+  force:
+    desc: "Принудительно поставить версию миграции"
+    cmds:
+      - goose postgres "host=${POSTGRES_HOST} user=${POSTGRES_USER} database=${POSTGRES_DB} password=${POSTGRES_PASSWORD} sslmode=disable" -dir ${PROJECT_ROOT}/migrations

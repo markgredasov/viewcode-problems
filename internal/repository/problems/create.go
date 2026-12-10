@@ -2,41 +2,40 @@ package problemsrepo
 
 import (
 	"context"
-	"errors"
-	"fmt"
 
-	"github.com/jackc/pgx/v5"
-	"github.com/jackc/pgx/v5/pgconn"
-
-	errs "github.com/markgredasov/viewcode-platform/errors"
 	"github.com/markgredasov/viewcode-problems/internal/domain"
 	dbpostgres "github.com/markgredasov/viewcode-problems/internal/platform/database/postgres"
 )
 
-func (r *Repository) Create(ctx context.Context, problem domain.Problem) (domain.Problem, error) {
+func (r *Repository) Create(ctx context.Context, problem domain.Problem) error {
 	sqlQuery := `
-		INSERT INTO public.problems (id, name, description, complexity_rate, categories)
-		VALUES ($1, $2, $3, $4, $5)
-		RETURNING id, name, description, created_at, langs, complexity_rate, categories;
+		INSERT INTO public.problems
+			(id, slug, name, description, difficulty, categories, examples, is_published, created_at, updated_at)
+		VALUES
+			($1, $2, $3, $4, $5::text::problem_difficulty, $6::text[]::category[], $7, $8, $9, $10)
 	`
 
+	examples, err := marshalExamples(problem.Examples)
+	if err != nil {
+		return err
+	}
+
 	conn := dbpostgres.ExecutorFromContext(ctx, r.pool)
-	rows, err := conn.Query(ctx, sqlQuery, problem.ProblemID, problem.Name, problem.Description,
-		problem.ComplexityRate.String(), domain.ConvertFromValueObjsArray(problem.Categories))
+	_, err = conn.Exec(ctx, sqlQuery,
+		problem.ID,
+		problem.Slug,
+		problem.Name,
+		problem.Description,
+		problem.Difficulty.String(),
+		categoriesToStrings(problem.Categories),
+		examples,
+		problem.IsPublished,
+		problem.CreatedAt,
+		problem.UpdatedAt,
+	)
 	if err != nil {
-		return domain.Problem{}, errs.Internal("query rows", err)
+		return mapCreateError(err)
 	}
 
-	rec, err := pgx.CollectOneRow(rows, pgx.RowToStructByName[record])
-	if err != nil {
-		msg := "row scan"
-		var pgErr *pgconn.PgError
-		if errors.As(err, &pgErr) && pgErr.Code == "23505" {
-			msg = fmt.Sprintf("problem with this name='%s' already exists", problem.Name)
-			return domain.Problem{}, errs.AlreadyExists(msg)
-		}
-		return domain.Problem{}, errs.Internal(msg, err)
-	}
-
-	return toDomain(rec)
+	return nil
 }
