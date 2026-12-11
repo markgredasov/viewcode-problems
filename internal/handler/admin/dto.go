@@ -4,9 +4,10 @@ import (
 	"fmt"
 
 	errs "github.com/markgredasov/viewcode-platform/errors"
+	"google.golang.org/protobuf/types/known/timestamppb"
+
 	"github.com/markgredasov/viewcode-problems/internal/domain"
 	problemsv1 "github.com/markgredasov/viewcode-problems/pkg/api/v1/problems"
-	"google.golang.org/protobuf/types/known/timestamppb"
 )
 
 var (
@@ -22,6 +23,7 @@ var (
 		domain.DifficultyHard:   problemsv1.Difficulty_DIFFICULTY_HARD,
 	}
 
+	//nolint:dupl // intentional: explicit bidirectional mapping
 	categoryProtoToDomain map[problemsv1.Category]domain.Category = map[problemsv1.Category]domain.Category{
 		problemsv1.Category_CATEGORY_ARRAY:                  domain.CategoryArray,
 		problemsv1.Category_CATEGORY_HASH_MAP:               domain.CategoryHashMap,
@@ -44,6 +46,7 @@ var (
 		problemsv1.Category_CATEGORY_INTERVAL:               domain.CategoryInterval,
 	}
 
+	//nolint:dupl // intentional: explicit bidirectional mapping
 	categoryDomainToProto map[domain.Category]problemsv1.Category = map[domain.Category]problemsv1.Category{
 		domain.CategoryArray:            problemsv1.Category_CATEGORY_ARRAY,
 		domain.CategoryHashMap:          problemsv1.Category_CATEGORY_HASH_MAP,

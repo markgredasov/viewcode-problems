@@ -5,7 +5,7 @@ import (
 	"errors"
 
 	errs "github.com/markgredasov/viewcode-platform/errors"
-	database_postgres "github.com/markgredasov/viewcode-problems/internal/platform/database/postgres"
+
 	dbpostgres "github.com/markgredasov/viewcode-problems/internal/platform/database/postgres"
 )
 
@@ -15,16 +15,16 @@ const (
 )
 
 type Repository struct {
-	pool *database_postgres.Pool
+	pool *dbpostgres.Pool
 }
 
-func New(pool *database_postgres.Pool) *Repository {
+func New(pool *dbpostgres.Pool) *Repository {
 	return &Repository{
 		pool: pool,
 	}
 }
 
-func mapCreateError(err error) error {
+func mapErrorError(err error) error {
 	if errors.Is(err, context.Canceled) || errors.Is(err, context.DeadlineExceeded) {
 		return err
 	}

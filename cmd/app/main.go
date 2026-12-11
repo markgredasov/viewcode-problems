@@ -8,6 +8,7 @@ import (
 	"syscall"
 
 	"github.com/markgredasov/viewcode-platform/logger"
+
 	"github.com/markgredasov/viewcode-problems/internal/app"
 	"github.com/markgredasov/viewcode-problems/internal/app/closer"
 )

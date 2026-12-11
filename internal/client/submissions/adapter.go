@@ -6,10 +6,10 @@ import (
 	"math"
 	"uuid"
 
+	errs "github.com/markgredasov/viewcode-platform/errors"
 	submissions_v1 "github.com/markgredasov/viewcode-submissions/pkg/api/v1"
 	"google.golang.org/grpc"
 
-	errs "github.com/markgredasov/viewcode-platform/errors"
 	"github.com/markgredasov/viewcode-problems/internal/domain"
 	"github.com/markgredasov/viewcode-problems/internal/domain/submission"
 )

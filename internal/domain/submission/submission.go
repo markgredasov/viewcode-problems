@@ -6,6 +6,7 @@ import (
 	"uuid"
 
 	errs "github.com/markgredasov/viewcode-platform/errors"
+
 	"github.com/markgredasov/viewcode-problems/internal/domain"
 )
 

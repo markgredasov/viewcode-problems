@@ -8,6 +8,10 @@ import (
 	"time"
 
 	"github.com/markgredasov/viewcode-platform/logger"
+	"google.golang.org/grpc"
+	"google.golang.org/grpc/backoff"
+	"google.golang.org/grpc/credentials/insecure"
+
 	"github.com/markgredasov/viewcode-problems/internal/app/closer"
 	submissionsclient "github.com/markgredasov/viewcode-problems/internal/client/submissions"
 	problemadminhandler "github.com/markgredasov/viewcode-problems/internal/handler/admin"
@@ -17,9 +21,6 @@ import (
 	uuidgenerator "github.com/markgredasov/viewcode-problems/internal/platform/uuid"
 	problemsrepo "github.com/markgredasov/viewcode-problems/internal/repository/problems"
 	problemservice "github.com/markgredasov/viewcode-problems/internal/service/problems"
-	"google.golang.org/grpc"
-	"google.golang.org/grpc/backoff"
-	"google.golang.org/grpc/credentials/insecure"
 )
 
 type diContainer struct {

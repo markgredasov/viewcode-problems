@@ -3,9 +3,9 @@ package submission_test
 import (
 	"testing"
 
+	errs "github.com/markgredasov/viewcode-platform/errors"
 	"github.com/stretchr/testify/require"
 
-	errs "github.com/markgredasov/viewcode-platform/errors"
 	"github.com/markgredasov/viewcode-problems/internal/domain/submission"
 )
 

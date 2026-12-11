@@ -22,4 +22,5 @@ tasks:
   fix:
     desc: "Отформатировать код для соответствия линтерам-форматтерам"
     cmds:
-      - '{{.GOLANGCI_LINT}} run --fix'
+      - '{{.GOLANGCI_LINT}} fmt ./... --config=.golangci.yml'
+      - '{{.GOLANGCI_LINT}} run --fix ./... --config=.golangci.yml'

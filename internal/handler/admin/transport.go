@@ -14,6 +14,7 @@ type Handler struct {
 
 type service interface {
 	CreateProblem(ctx context.Context, params domain.ProblemParams) (domain.Problem, error)
+	SetProblemPublished(ctx context.Context, id string, published bool) (domain.Problem, error)
 }
 
 func New(s service) *Handler {
@@ -29,6 +30,15 @@ func (h *Handler) CreateProblem(ctx context.Context, req *problemsv1.AdminCreate
 	}
 
 	problem, err := h.service.CreateProblem(ctx, params)
+	if err != nil {
+		return nil, err
+	}
+
+	return toProtoProblem(problem)
+}
+
+func (h *Handler) SetProblemPublished(ctx context.Context, req *problemsv1.AdminSetProblemPublishedRequest) (*problemsv1.AdminProblem, error) {
+	problem, err := h.service.SetProblemPublished(ctx, req.GetId(), req.GetPublished())
 	if err != nil {
 		return nil, err
 	}

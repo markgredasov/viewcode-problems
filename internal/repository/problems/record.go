@@ -6,20 +6,20 @@ import (
 	"time"
 	"uuid"
 
-	errs "github.com/markgredasov/viewcode-platform/errors"
 	"github.com/markgredasov/viewcode-problems/internal/domain"
 )
 
 type record struct {
-	ID          string    `db:"id"`
-	Slug        string    `db:"slug"`
-	Name        string    `db:"name"`
-	Description string    `db:"description"`
-	Difficulty  string    `db:"difficulty"`
-	Categories  []string  `db:"categories"`
-	IsPublished bool      `db:"is_published"`
-	CreatedAt   time.Time `db:"created_at"`
-	UpdatedAt   time.Time `db:"updated_at"`
+	ID          string      `db:"id"`
+	Slug        string      `db:"slug"`
+	Name        string      `db:"name"`
+	Description string      `db:"description"`
+	Difficulty  string      `db:"difficulty"`
+	Categories  []string    `db:"categories"`
+	Examples    exampleRows `db:"examples"`
+	IsPublished bool        `db:"is_published"`
+	CreatedAt   time.Time   `db:"created_at"`
+	UpdatedAt   time.Time   `db:"updated_at"`
 }
 
 func toDomain(r record) (domain.Problem, error) {
@@ -42,6 +42,15 @@ func toDomain(r record) (domain.Problem, error) {
 		categories[i] = category
 	}
 
+	examples := make([]domain.Example, len(r.Examples))
+	for i, ex := range r.Examples {
+		examples[i] = domain.Example{
+			Input:       ex.Input,
+			Output:      ex.Output,
+			Explanation: ex.Explanation,
+		}
+	}
+
 	return domain.Problem{
 		ID:          id,
 		Slug:        r.Slug,
@@ -49,22 +58,11 @@ func toDomain(r record) (domain.Problem, error) {
 		Description: r.Description,
 		Difficulty:  difficulty,
 		Categories:  categories,
+		Examples:    examples,
 		IsPublished: r.IsPublished,
 		CreatedAt:   r.CreatedAt,
 		UpdatedAt:   r.UpdatedAt,
 	}, nil
-}
-
-func toDomains(r []record) ([]domain.Problem, error) {
-	problems := make([]domain.Problem, len(r))
-	for i := range r {
-		problem, err := toDomain(r[i])
-		if err != nil {
-			return nil, errs.Internal("scan model", err)
-		}
-		problems[i] = problem
-	}
-	return problems, nil
 }
 
 func categoriesToStrings(cs []domain.Category) []string {
@@ -79,6 +77,21 @@ type exampleRow struct {
 	Input       string `json:"input"`
 	Output      string `json:"output"`
 	Explanation string `json:"explanation"`
+}
+
+type exampleRows []exampleRow
+
+func (e *exampleRows) Scan(src interface{}) error {
+	var data []byte
+	switch v := src.(type) {
+	case []byte:
+		data = v
+	case string:
+		data = []byte(v)
+	default:
+		return fmt.Errorf("unsupported type for exampleRows: %T", src)
+	}
+	return json.Unmarshal(data, e)
 }
 
 func marshalExamples(examples []domain.Example) ([]byte, error) {

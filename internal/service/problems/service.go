@@ -6,6 +6,8 @@ import (
 	"time"
 	"uuid"
 
+	errs "github.com/markgredasov/viewcode-platform/errors"
+
 	"github.com/markgredasov/viewcode-problems/internal/domain"
 )
 
@@ -17,6 +19,7 @@ type Service struct {
 
 type repo interface {
 	Create(ctx context.Context, problem domain.Problem) error
+	SetProblemPublished(ctx context.Context, id uuid.UUID, published bool) (domain.Problem, error)
 }
 
 type clock interface {
@@ -25,6 +28,7 @@ type clock interface {
 
 type idGenerator interface {
 	NewID() uuid.UUID
+	Parse(string) (uuid.UUID, error)
 }
 
 func New(r repo, c clock, g idGenerator) *Service {
@@ -46,4 +50,14 @@ func (s *Service) CreateProblem(ctx context.Context, params domain.ProblemParams
 	}
 
 	return problem, nil
+}
+
+func (s *Service) SetProblemPublished(ctx context.Context, id string, published bool) (domain.Problem, error) {
+	parsedID, err := s.idGenerator.Parse(id)
+	if err != nil {
+		msg := fmt.Sprintf("parse id=%s: %v", id, err)
+		return domain.Problem{}, errs.Validation(msg)
+	}
+
+	return s.repo.SetProblemPublished(ctx, parsedID, published)
 }
