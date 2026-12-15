@@ -16,6 +16,7 @@ type service interface {
 	CreateProblem(ctx context.Context, params domain.ProblemParams) (domain.Problem, error)
 	SetProblemPublished(ctx context.Context, id string, published bool) (domain.Problem, error)
 	DeleteProblem(ctx context.Context, id string) error
+	GetProblem(ctx context.Context, id string) (domain.Problem, error)
 }
 
 // New создает хэндлер запросов администратора по взаимодействию с задачами
@@ -57,4 +58,14 @@ func (h *Handler) DeleteProblem(ctx context.Context, req *problemsv1.AdminDelete
 	}
 
 	return nil, nil
+}
+
+// GetProblem возвращает задачу по ее ID
+func (h *Handler) GetProblem(ctx context.Context, req *problemsv1.AdminGetProblemRequest) (*problemsv1.AdminProblem, error) {
+	problem, err := h.service.GetProblem(ctx, req.GetId())
+	if err != nil {
+		return nil, err
+	}
+
+	return toProtoProblem(problem)
 }

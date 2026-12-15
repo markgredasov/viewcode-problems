@@ -21,6 +21,7 @@ type repo interface {
 	Create(ctx context.Context, problem domain.Problem) error
 	SetProblemPublished(ctx context.Context, id uuid.UUID, published bool) (domain.Problem, error)
 	DeleteProblem(ctx context.Context, id uuid.UUID) error
+	GetProblem(ctx context.Context, id uuid.UUID) (domain.Problem, error)
 }
 
 type clock interface {
@@ -75,4 +76,15 @@ func (s *Service) DeleteProblem(ctx context.Context, id string) error {
 	}
 
 	return s.repo.DeleteProblem(ctx, parsedID)
+}
+
+// GetProblem возвращает проблему из репозитория по ее ID, валидируя его
+func (s *Service) GetProblem(ctx context.Context, id string) (domain.Problem, error) {
+	parsedID, err := s.idGenerator.Parse(id)
+	if err != nil {
+		msg := fmt.Sprintf("parse id=%s: %v", id, err)
+		return domain.Problem{}, errs.Validation(msg)
+	}
+
+	return s.repo.GetProblem(ctx, parsedID)
 }
