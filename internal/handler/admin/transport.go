@@ -15,14 +15,17 @@ type Handler struct {
 type service interface {
 	CreateProblem(ctx context.Context, params domain.ProblemParams) (domain.Problem, error)
 	SetProblemPublished(ctx context.Context, id string, published bool) (domain.Problem, error)
+	DeleteProblem(ctx context.Context, id string) error
 }
 
+// New создает хэндлер запросов администратора по взаимодействию с задачами
 func New(s service) *Handler {
 	return &Handler{
 		service: s,
 	}
 }
 
+// CreateProblem создает задачу, не публикуя ее (is_published = false)
 func (h *Handler) CreateProblem(ctx context.Context, req *problemsv1.AdminCreateProblemRequest) (*problemsv1.AdminProblem, error) {
 	params, err := toNewProblemParams(req)
 	if err != nil {
@@ -37,6 +40,7 @@ func (h *Handler) CreateProblem(ctx context.Context, req *problemsv1.AdminCreate
 	return toProtoProblem(problem)
 }
 
+// SetProblemPublished публикует задачу, чтобы она была доступна другим пользователям
 func (h *Handler) SetProblemPublished(ctx context.Context, req *problemsv1.AdminSetProblemPublishedRequest) (*problemsv1.AdminProblem, error) {
 	problem, err := h.service.SetProblemPublished(ctx, req.GetId(), req.GetPublished())
 	if err != nil {
@@ -44,4 +48,13 @@ func (h *Handler) SetProblemPublished(ctx context.Context, req *problemsv1.Admin
 	}
 
 	return toProtoProblem(problem)
+}
+
+// DeleteProblem удаляет задачу по ее ID
+func (h *Handler) DeleteProblem(ctx context.Context, req *problemsv1.AdminDeleteProblemRequest) (*problemsv1.AdminDeleteProblemResponse, error) {
+	if err := h.service.DeleteProblem(ctx, req.GetId()); err != nil {
+		return nil, err
+	}
+
+	return nil, nil
 }

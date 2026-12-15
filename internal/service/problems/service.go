@@ -20,6 +20,7 @@ type Service struct {
 type repo interface {
 	Create(ctx context.Context, problem domain.Problem) error
 	SetProblemPublished(ctx context.Context, id uuid.UUID, published bool) (domain.Problem, error)
+	DeleteProblem(ctx context.Context, id uuid.UUID) error
 }
 
 type clock interface {
@@ -31,6 +32,7 @@ type idGenerator interface {
 	Parse(string) (uuid.UUID, error)
 }
 
+// New создает сервисный слой задач по переданному репозиторию, clock и idGenerator
 func New(r repo, c clock, g idGenerator) *Service {
 	return &Service{
 		repo:        r,
@@ -39,6 +41,7 @@ func New(r repo, c clock, g idGenerator) *Service {
 	}
 }
 
+// CreateProblem создает проблему, валидируя ее и сохраняя в репозитории
 func (s *Service) CreateProblem(ctx context.Context, params domain.ProblemParams) (domain.Problem, error) {
 	problem, err := domain.NewProblem(s.idGenerator.NewID(), s.clock.Now(), params)
 	if err != nil {
@@ -52,6 +55,7 @@ func (s *Service) CreateProblem(ctx context.Context, params domain.ProblemParams
 	return problem, nil
 }
 
+// SetProblemPubished публикует проблему, валидируя ее ID
 func (s *Service) SetProblemPublished(ctx context.Context, id string, published bool) (domain.Problem, error) {
 	parsedID, err := s.idGenerator.Parse(id)
 	if err != nil {
@@ -60,4 +64,15 @@ func (s *Service) SetProblemPublished(ctx context.Context, id string, published 
 	}
 
 	return s.repo.SetProblemPublished(ctx, parsedID, published)
+}
+
+// DeleteProblem удаляет проблему, валидируя ее ID
+func (s *Service) DeleteProblem(ctx context.Context, id string) error {
+	parsedID, err := s.idGenerator.Parse(id)
+	if err != nil {
+		msg := fmt.Sprintf("parse id=%s: %v", id, err)
+		return errs.Validation(msg)
+	}
+
+	return s.repo.DeleteProblem(ctx, parsedID)
 }
