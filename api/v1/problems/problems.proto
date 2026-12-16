@@ -76,8 +76,7 @@ message Problem {
 message ProblemFilter {
   repeated Difficulty difficulties = 1;  
   repeated Category categories = 2;      
-  common.v1.Language language = 3;       
-  string name_query = 4;
+  string name_query = 3;
 }
 
 service ProblemService {
@@ -155,15 +154,14 @@ message AdminDeleteProblemRequest {
 message AdminDeleteProblemResponse {}
 
 message AdminListProblemsRequest {
-  int32 page_size = 1;
-  string page_token = 2;
+  uint64 page_size = 1;
+  uint64 page = 2;
   ProblemFilter filter = 3;
   PublicationFilter publication = 4;
 }
 
 message AdminListProblemsResponse {
   repeated ProblemSummary problems = 1;
-  string next_page_token = 2;
 }
 
 message AdminGetProblemRequest {

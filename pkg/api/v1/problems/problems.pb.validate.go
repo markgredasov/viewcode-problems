@@ -2014,7 +2014,7 @@ func (m *AdminListProblemsRequest) validate(all bool) error {
 
 	// no validation rules for PageSize
 
-	// no validation rules for PageToken
+	// no validation rules for Page
 
 	if all {
 		switch v := interface{}(m.GetFilter()).(type) {
@@ -2182,8 +2182,6 @@ func (m *AdminListProblemsResponse) validate(all bool) error {
 		}
 
 	}
-
-	// no validation rules for NextPageToken
 
 	if len(errors) > 0 {
 		return AdminListProblemsResponseMultiError(errors)

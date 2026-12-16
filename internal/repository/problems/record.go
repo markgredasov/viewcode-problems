@@ -65,6 +65,18 @@ func toDomain(r record) (domain.Problem, error) {
 	}, nil
 }
 
+func toDomains(rs []record) ([]domain.Problem, error) {
+	problems := make([]domain.Problem, len(rs))
+	for i, r := range rs {
+		p, err := toDomain(r)
+		if err != nil {
+			return []domain.Problem{}, err
+		}
+		problems[i] = p
+	}
+	return problems, nil
+}
+
 func categoriesToStrings(cs []domain.Category) []string {
 	strs := make([]string, len(cs))
 	for i, c := range cs {

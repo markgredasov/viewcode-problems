@@ -16,6 +16,7 @@ type service interface {
 	CreateProblem(ctx context.Context, params domain.ProblemParams) (domain.Problem, error)
 	SetProblemPublished(ctx context.Context, id string, published bool) (domain.Problem, error)
 	DeleteProblem(ctx context.Context, id string) error
+	ListProblems(ctx context.Context, filter domain.ProblemFilter, pagination domain.Pagination) ([]domain.Problem, error)
 	GetProblem(ctx context.Context, id string) (domain.Problem, error)
 }
 
@@ -68,4 +69,20 @@ func (h *Handler) GetProblem(ctx context.Context, req *problemsv1.AdminGetProble
 	}
 
 	return toProtoProblem(problem)
+}
+
+// ListProblems возвращает задачи с поддержкой пагинации и фильтрации
+func (h *Handler) ListProblems(ctx context.Context, req *problemsv1.AdminListProblemsRequest) (*problemsv1.AdminListProblemsResponse, error) {
+	filter, err := toNewProblemFilter(req.GetFilter(), req.GetPublication())
+	if err != nil {
+		return nil, err
+	}
+	pagination := domain.NewPagination(req.GetPage(), req.GetPageSize())
+
+	problems, err := h.service.ListProblems(ctx, filter, pagination)
+	if err != nil {
+		return nil, err
+	}
+
+	return toAdminListProblemsReponse(problems)
 }

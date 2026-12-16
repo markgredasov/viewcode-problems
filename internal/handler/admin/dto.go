@@ -7,6 +7,7 @@ import (
 	"google.golang.org/protobuf/types/known/timestamppb"
 
 	"github.com/markgredasov/viewcode-problems/internal/domain"
+	commonv1 "github.com/markgredasov/viewcode-problems/pkg/api/v1/common"
 	problemsv1 "github.com/markgredasov/viewcode-problems/pkg/api/v1/problems"
 )
 
@@ -80,6 +81,18 @@ func difficultyFromProto(d problemsv1.Difficulty) (domain.Difficulty, error) {
 	return difficulty, nil
 }
 
+func difficultiesFromProto(ds []problemsv1.Difficulty) ([]domain.Difficulty, error) {
+	difficulties := make([]domain.Difficulty, len(ds))
+	for i, d := range ds {
+		difficulty, err := difficultyFromProto(d)
+		if err != nil {
+			return []domain.Difficulty{}, err
+		}
+		difficulties[i] = difficulty
+	}
+	return difficulties, nil
+}
+
 func categoryFromProto(c problemsv1.Category) (domain.Category, error) {
 	category, ok := categoryProtoToDomain[c]
 	if !ok {
@@ -90,19 +103,39 @@ func categoryFromProto(c problemsv1.Category) (domain.Category, error) {
 	return category, nil
 }
 
+func categoriesFromProto(cs []problemsv1.Category) ([]domain.Category, error) {
+	categories := make([]domain.Category, len(cs))
+	for i, c := range cs {
+		category, err := categoryFromProto(c)
+		if err != nil {
+			return []domain.Category{}, err
+		}
+		categories[i] = category
+	}
+	return categories, nil
+}
+
+func categoriesToProto(cs []domain.Category) ([]problemsv1.Category, error) {
+	categories := make([]problemsv1.Category, len(cs))
+	for i, c := range cs {
+		category, err := categoryToProto(c)
+		if err != nil {
+			return []problemsv1.Category{}, err
+		}
+		categories[i] = category
+	}
+	return categories, nil
+}
+
 func toNewProblemParams(req *problemsv1.AdminCreateProblemRequest) (domain.ProblemParams, error) {
 	difficulty, err := difficultyFromProto(req.GetDifficulty())
 	if err != nil {
 		return domain.ProblemParams{}, err
 	}
 
-	categories := make([]domain.Category, len(req.GetCategories()))
-	for i, c := range req.GetCategories() {
-		category, err := categoryFromProto(c)
-		if err != nil {
-			return domain.ProblemParams{}, err
-		}
-		categories[i] = category
+	categories, err := categoriesFromProto(req.GetCategories())
+	if err != nil {
+		return domain.ProblemParams{}, err
 	}
 
 	examples := make([]domain.Example, len(req.GetExamples()))
@@ -176,4 +209,69 @@ func toProtoProblem(p domain.Problem) (*problemsv1.AdminProblem, error) {
 	return &problemsv1.AdminProblem{
 		Problem: problem,
 	}, nil
+}
+
+func publicationFromProto(p problemsv1.PublicationFilter) (domain.Publication, error) {
+	switch p {
+	case problemsv1.PublicationFilter_PUBLICATION_FILTER_PUBLISHED:
+		return domain.PublicationPublished, nil
+	case problemsv1.PublicationFilter_PUBLICATION_FILTER_ANY:
+		return domain.PublicationAny, nil
+	case problemsv1.PublicationFilter_PUBLICATION_FILTER_DRAFT:
+		return domain.PublicationDraft, nil
+	default:
+	}
+
+	msg := fmt.Sprintf("cast publication proto to domain: %s", p.String())
+	return domain.Publication(""), errs.Validation(msg)
+}
+
+func toNewProblemFilter(problemFilter *problemsv1.ProblemFilter, publicationFilter problemsv1.PublicationFilter) (domain.ProblemFilter, error) {
+	publication, err := publicationFromProto(publicationFilter)
+	if err != nil {
+		return domain.ProblemFilter{}, err
+	}
+
+	difficulties, err := difficultiesFromProto(problemFilter.GetDifficulties())
+	if err != nil {
+		return domain.ProblemFilter{}, err
+	}
+
+	categories, err := categoriesFromProto(problemFilter.GetCategories())
+	if err != nil {
+		return domain.ProblemFilter{}, err
+	}
+
+	filter, err := domain.NewProblemFilter(difficulties, categories, problemFilter.GetNameQuery(), publication)
+	if err != nil {
+		return domain.ProblemFilter{}, err
+	}
+
+	return filter, nil
+}
+
+func toAdminListProblemsReponse(ps []domain.Problem) (*problemsv1.AdminListProblemsResponse, error) {
+	problems := make([]*problemsv1.ProblemSummary, len(ps))
+	for i, p := range ps {
+		difficulty, err := difficultyToProto(p.Difficulty)
+		if err != nil {
+			return nil, err
+		}
+
+		categories, err := categoriesToProto(p.Categories)
+		if err != nil {
+			return nil, err
+		}
+
+		problems[i] = &problemsv1.ProblemSummary{
+			Id:          p.ID.String(),
+			Slug:        p.Slug,
+			Name:        p.Name,
+			Difficulty:  difficulty,
+			Categories:  categories,
+			Languages:   []commonv1.Language{},
+			IsPublished: p.IsPublished,
+		}
+	}
+	return &problemsv1.AdminListProblemsResponse{Problems: problems}, nil
 }

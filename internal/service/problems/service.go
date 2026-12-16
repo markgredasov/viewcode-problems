@@ -22,6 +22,7 @@ type repo interface {
 	SetProblemPublished(ctx context.Context, id uuid.UUID, published bool) (domain.Problem, error)
 	DeleteProblem(ctx context.Context, id uuid.UUID) error
 	GetProblem(ctx context.Context, id uuid.UUID) (domain.Problem, error)
+	ListProblems(ctx context.Context, filter domain.ProblemFilter, limit, offset uint64) ([]domain.Problem, error)
 }
 
 type clock interface {
@@ -87,4 +88,14 @@ func (s *Service) GetProblem(ctx context.Context, id string) (domain.Problem, er
 	}
 
 	return s.repo.GetProblem(ctx, parsedID)
+}
+
+// ListProblems возвращает проблемы из репозитория по заданным фильтрам
+func (s *Service) ListProblems(ctx context.Context, filter domain.ProblemFilter, pagination domain.Pagination) ([]domain.Problem, error) {
+	offset, limit, err := pagination.GetOffsetLimit()
+	if err != nil {
+		return []domain.Problem{}, err
+	}
+
+	return s.repo.ListProblems(ctx, filter, limit, offset)
 }

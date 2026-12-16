@@ -3,7 +3,9 @@ package problemsrepo
 import (
 	"context"
 	"errors"
+	"strings"
 
+	sq "github.com/Masterminds/squirrel"
 	errs "github.com/markgredasov/viewcode-platform/errors"
 
 	dbpostgres "github.com/markgredasov/viewcode-problems/internal/platform/database/postgres"
@@ -12,6 +14,11 @@ import (
 const (
 	constraintSlugUnique = "problems_slug_key"
 	constraintNameUnique = "problems_name_key"
+)
+
+var (
+	psql        = sq.StatementBuilder.PlaceholderFormat(sq.Dollar)
+	likeEscaper = strings.NewReplacer(`\`, `\\`, `%`, `\%`, `_`, `\_`)
 )
 
 type Repository struct {

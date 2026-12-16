@@ -1175,8 +1175,8 @@ func (*AdminDeleteProblemResponse) Descriptor() ([]byte, []int) {
 
 type AdminListProblemsRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
-	PageSize      int32                  `protobuf:"varint,1,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
-	PageToken     string                 `protobuf:"bytes,2,opt,name=page_token,json=pageToken,proto3" json:"page_token,omitempty"`
+	PageSize      uint64                 `protobuf:"varint,1,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
+	Page          uint64                 `protobuf:"varint,2,opt,name=page,proto3" json:"page,omitempty"`
 	Filter        *ProblemFilter         `protobuf:"bytes,3,opt,name=filter,proto3" json:"filter,omitempty"`
 	Publication   PublicationFilter      `protobuf:"varint,4,opt,name=publication,proto3,enum=problems.v1.PublicationFilter" json:"publication,omitempty"`
 	unknownFields protoimpl.UnknownFields
@@ -1213,18 +1213,18 @@ func (*AdminListProblemsRequest) Descriptor() ([]byte, []int) {
 	return file_api_v1_problems_problems_proto_rawDescGZIP(), []int{15}
 }
 
-func (x *AdminListProblemsRequest) GetPageSize() int32 {
+func (x *AdminListProblemsRequest) GetPageSize() uint64 {
 	if x != nil {
 		return x.PageSize
 	}
 	return 0
 }
 
-func (x *AdminListProblemsRequest) GetPageToken() string {
+func (x *AdminListProblemsRequest) GetPage() uint64 {
 	if x != nil {
-		return x.PageToken
+		return x.Page
 	}
-	return ""
+	return 0
 }
 
 func (x *AdminListProblemsRequest) GetFilter() *ProblemFilter {
@@ -1244,7 +1244,6 @@ func (x *AdminListProblemsRequest) GetPublication() PublicationFilter {
 type AdminListProblemsResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Problems      []*ProblemSummary      `protobuf:"bytes,1,rep,name=problems,proto3" json:"problems,omitempty"`
-	NextPageToken string                 `protobuf:"bytes,2,opt,name=next_page_token,json=nextPageToken,proto3" json:"next_page_token,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1284,13 +1283,6 @@ func (x *AdminListProblemsResponse) GetProblems() []*ProblemSummary {
 		return x.Problems
 	}
 	return nil
-}
-
-func (x *AdminListProblemsResponse) GetNextPageToken() string {
-	if x != nil {
-		return x.NextPageToken
-	}
-	return ""
 }
 
 type AdminGetProblemRequest struct {
@@ -1568,16 +1560,14 @@ const file_api_v1_problems_problems_proto_rawDesc = "" +
 	"\tpublished\x18\x02 \x01(\bR\tpublished\"+\n" +
 	"\x19AdminDeleteProblemRequest\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\"\x1c\n" +
-	"\x1aAdminDeleteProblemResponse\"\xcc\x01\n" +
+	"\x1aAdminDeleteProblemResponse\"\xc1\x01\n" +
 	"\x18AdminListProblemsRequest\x12\x1b\n" +
-	"\tpage_size\x18\x01 \x01(\x05R\bpageSize\x12\x1d\n" +
-	"\n" +
-	"page_token\x18\x02 \x01(\tR\tpageToken\x122\n" +
+	"\tpage_size\x18\x01 \x01(\x04R\bpageSize\x12\x12\n" +
+	"\x04page\x18\x02 \x01(\x04R\x04page\x122\n" +
 	"\x06filter\x18\x03 \x01(\v2\x1a.problems.v1.ProblemFilterR\x06filter\x12@\n" +
-	"\vpublication\x18\x04 \x01(\x0e2\x1e.problems.v1.PublicationFilterR\vpublication\"|\n" +
+	"\vpublication\x18\x04 \x01(\x0e2\x1e.problems.v1.PublicationFilterR\vpublication\"T\n" +
 	"\x19AdminListProblemsResponse\x127\n" +
-	"\bproblems\x18\x01 \x03(\v2\x1b.problems.v1.ProblemSummaryR\bproblems\x12&\n" +
-	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"(\n" +
+	"\bproblems\x18\x01 \x03(\v2\x1b.problems.v1.ProblemSummaryR\bproblems\"(\n" +
 	"\x16AdminGetProblemRequest\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\"v\n" +
 	" AdminUpsertLanguageConfigRequest\x12\x1d\n" +
