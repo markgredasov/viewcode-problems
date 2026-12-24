@@ -19,6 +19,7 @@ import (
 	"github.com/markgredasov/viewcode-problems/internal/platform/clock"
 	dbpostgres "github.com/markgredasov/viewcode-problems/internal/platform/database/postgres"
 	uuidgenerator "github.com/markgredasov/viewcode-problems/internal/platform/uuid"
+	problemlanguagesrepo "github.com/markgredasov/viewcode-problems/internal/repository/problem_languages"
 	problemsrepo "github.com/markgredasov/viewcode-problems/internal/repository/problems"
 	problemservice "github.com/markgredasov/viewcode-problems/internal/service/problems"
 )
@@ -34,10 +35,11 @@ type diContainer struct {
 
 	submissionsAdapterOnce func() (*submissionsclient.Adapter, error)
 
-	problemsRepoOnce    func() (*problemsrepo.Repository, error)
-	problemsServiceOnce func() (*problemservice.Service, error)
-	userHadnlerOnce     func() (*problemuserhandler.Handler, error)
-	adminHandlerOnce    func() (*problemadminhandler.Handler, error)
+	problemsRepoOnce         func() (*problemsrepo.Repository, error)
+	problemLanguagesRepoOnce func() (*problemlanguagesrepo.Repository, error)
+	problemsServiceOnce      func() (*problemservice.Service, error)
+	userHadnlerOnce          func() (*problemuserhandler.Handler, error)
+	adminHandlerOnce         func() (*problemadminhandler.Handler, error)
 }
 
 func newDIContainer(ctx context.Context, log *logger.Logger) *diContainer {
@@ -51,6 +53,7 @@ func newDIContainer(ctx context.Context, log *logger.Logger) *diContainer {
 
 	d.submissionsAdapterOnce = sync.OnceValues(d.initSubmissionsAdapter)
 	d.problemsRepoOnce = sync.OnceValues(d.initProblemsRepo)
+	d.problemLanguagesRepoOnce = sync.OnceValues(d.initProblemLanguagesRepo)
 	d.problemsServiceOnce = sync.OnceValues(d.initProblemsService)
 	d.userHadnlerOnce = sync.OnceValues(d.initUserHandler)
 	d.adminHandlerOnce = sync.OnceValues(d.initAdminHandler)
@@ -84,6 +87,10 @@ func (d *diContainer) SubmissionsAdapter() (*submissionsclient.Adapter, error) {
 
 func (d *diContainer) ProblemsRepo() (*problemsrepo.Repository, error) {
 	return d.problemsRepoOnce()
+}
+
+func (d *diContainer) ProblemLanguagesRepo() (*problemlanguagesrepo.Repository, error) {
+	return d.problemLanguagesRepoOnce()
 }
 
 func (d *diContainer) ProblemsService() (*problemservice.Service, error) {
@@ -170,13 +177,27 @@ func (d *diContainer) initProblemsRepo() (*problemsrepo.Repository, error) {
 	return problemsrepo.New(pool), nil
 }
 
+func (d *diContainer) initProblemLanguagesRepo() (*problemlanguagesrepo.Repository, error) {
+	pool, err := d.Pool()
+	if err != nil {
+		return nil, fmt.Errorf("init problem languages repo: %w", err)
+	}
+
+	return problemlanguagesrepo.New(pool), nil
+}
+
 func (d *diContainer) initProblemsService() (*problemservice.Service, error) {
-	repo, err := d.ProblemsRepo()
+	problemsRepo, err := d.ProblemsRepo()
 	if err != nil {
 		return nil, fmt.Errorf("init problems service: %w", err)
 	}
 
-	return problemservice.New(repo, d.Clock(), d.IdGenerator()), nil
+	problemLanguagesRepo, err := d.ProblemLanguagesRepo()
+	if err != nil {
+		return nil, fmt.Errorf("init problems service: %w", err)
+	}
+
+	return problemservice.New(problemsRepo, problemLanguagesRepo, d.Clock(), d.IdGenerator()), nil
 }
 
 func (d *diContainer) initUserHandler() (*problemuserhandler.Handler, error) {

@@ -12,17 +12,22 @@ import (
 )
 
 type Service struct {
-	repo        repo
-	clock       clock
-	idGenerator idGenerator
+	problemsRepo          problemsRepo
+	problemsLanguagesRepo problemsLanguagesRepo
+	clock                 clock
+	idGenerator           idGenerator
 }
 
-type repo interface {
+type problemsRepo interface {
 	Create(ctx context.Context, problem domain.Problem) error
 	SetProblemPublished(ctx context.Context, id uuid.UUID, published bool) (domain.Problem, error)
 	DeleteProblem(ctx context.Context, id uuid.UUID) error
 	GetProblem(ctx context.Context, id uuid.UUID) (domain.Problem, error)
 	ListProblems(ctx context.Context, filter domain.ProblemFilter, limit, offset uint64) ([]domain.Problem, error)
+}
+
+type problemsLanguagesRepo interface {
+	UpsertLanguageConfig(ctx context.Context, id uuid.UUID, cfg domain.LanguageConfig) (domain.LanguageConfig, error)
 }
 
 type clock interface {
@@ -35,11 +40,12 @@ type idGenerator interface {
 }
 
 // New создает сервисный слой задач по переданному репозиторию, clock и idGenerator
-func New(r repo, c clock, g idGenerator) *Service {
+func New(pr problemsRepo, plr problemsLanguagesRepo, c clock, g idGenerator) *Service {
 	return &Service{
-		repo:        r,
-		clock:       c,
-		idGenerator: g,
+		problemsRepo:          pr,
+		problemsLanguagesRepo: plr,
+		clock:                 c,
+		idGenerator:           g,
 	}
 }
 
@@ -50,7 +56,7 @@ func (s *Service) CreateProblem(ctx context.Context, params domain.ProblemParams
 		return domain.Problem{}, fmt.Errorf("create domain problem: %w", err)
 	}
 
-	if err := s.repo.Create(ctx, problem); err != nil {
+	if err := s.problemsRepo.Create(ctx, problem); err != nil {
 		return domain.Problem{}, fmt.Errorf("create problem in repo: %w", err)
 	}
 
@@ -65,7 +71,7 @@ func (s *Service) SetProblemPublished(ctx context.Context, id string, published 
 		return domain.Problem{}, errs.Validation(msg)
 	}
 
-	return s.repo.SetProblemPublished(ctx, parsedID, published)
+	return s.problemsRepo.SetProblemPublished(ctx, parsedID, published)
 }
 
 // DeleteProblem удаляет проблему, валидируя ее ID
@@ -76,7 +82,7 @@ func (s *Service) DeleteProblem(ctx context.Context, id string) error {
 		return errs.Validation(msg)
 	}
 
-	return s.repo.DeleteProblem(ctx, parsedID)
+	return s.problemsRepo.DeleteProblem(ctx, parsedID)
 }
 
 // GetProblem возвращает проблему из репозитория по ее ID, валидируя его
@@ -87,7 +93,7 @@ func (s *Service) GetProblem(ctx context.Context, id string) (domain.Problem, er
 		return domain.Problem{}, errs.Validation(msg)
 	}
 
-	return s.repo.GetProblem(ctx, parsedID)
+	return s.problemsRepo.GetProblem(ctx, parsedID)
 }
 
 // ListProblems возвращает проблемы из репозитория по заданным фильтрам
@@ -97,5 +103,19 @@ func (s *Service) ListProblems(ctx context.Context, filter domain.ProblemFilter,
 		return []domain.Problem{}, err
 	}
 
-	return s.repo.ListProblems(ctx, filter, limit, offset)
+	return s.problemsRepo.ListProblems(ctx, filter, limit, offset)
+}
+
+// UpsertLanguageConfig сохраняет конфигурацию языка к проблеме, ID которой валидируется
+func (s *Service) UpsertLanguageConfig(ctx context.Context, id string, cfg domain.LanguageConfig) (domain.LanguageConfig, error) {
+	parsedID, err := s.idGenerator.Parse(id)
+	if err != nil {
+		msg := fmt.Sprintf("parse id=%s: %v", id, err)
+		return domain.LanguageConfig{}, errs.Validation(msg)
+	}
+
+	cfg.ID = s.idGenerator.NewID()
+	cfg.CreatedAt = s.clock.Now()
+
+	return s.problemsLanguagesRepo.UpsertLanguageConfig(ctx, parsedID, cfg)
 }

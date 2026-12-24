@@ -31,7 +31,7 @@ func New(pool *dbpostgres.Pool) *Repository {
 	}
 }
 
-func mapErrorError(err error) error {
+func mapError(err error) error {
 	if errors.Is(err, context.Canceled) || errors.Is(err, context.DeadlineExceeded) {
 		return err
 	}

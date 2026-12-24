@@ -18,6 +18,7 @@ type service interface {
 	DeleteProblem(ctx context.Context, id string) error
 	ListProblems(ctx context.Context, filter domain.ProblemFilter, pagination domain.Pagination) ([]domain.Problem, error)
 	GetProblem(ctx context.Context, id string) (domain.Problem, error)
+	UpsertLanguageConfig(ctx context.Context, id string, cfg domain.LanguageConfig) (domain.LanguageConfig, error)
 }
 
 // New создает хэндлер запросов администратора по взаимодействию с задачами
@@ -85,4 +86,19 @@ func (h *Handler) ListProblems(ctx context.Context, req *problemsv1.AdminListPro
 	}
 
 	return toAdminListProblemsReponse(problems)
+}
+
+// UpsertLanguageConfig создает конфигурацию языка, привязанную к конкретной задаче
+func (h *Handler) UpsertLanguageConfig(ctx context.Context, req *problemsv1.AdminUpsertLanguageConfigRequest) (*problemsv1.LanguageConfig, error) {
+	cfg, err := toLanguageConfigDomain(req.GetConfig())
+	if err != nil {
+		return nil, err
+	}
+
+	saved, err := h.service.UpsertLanguageConfig(ctx, req.GetProblemId(), cfg)
+	if err != nil {
+		return nil, err
+	}
+
+	return toLanguageConfigProto(saved)
 }

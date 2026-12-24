@@ -34,7 +34,7 @@ func (r *Repository) Create(ctx context.Context, problem domain.Problem) error {
 		problem.UpdatedAt,
 	)
 	if err != nil {
-		return mapErrorError(err)
+		return mapError(err)
 	}
 
 	return nil

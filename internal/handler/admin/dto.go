@@ -7,6 +7,7 @@ import (
 	"google.golang.org/protobuf/types/known/timestamppb"
 
 	"github.com/markgredasov/viewcode-problems/internal/domain"
+	commondto "github.com/markgredasov/viewcode-problems/internal/handler/dto"
 	commonv1 "github.com/markgredasov/viewcode-problems/pkg/api/v1/common"
 	problemsv1 "github.com/markgredasov/viewcode-problems/pkg/api/v1/problems"
 )
@@ -274,4 +275,41 @@ func toAdminListProblemsReponse(ps []domain.Problem) (*problemsv1.AdminListProbl
 		}
 	}
 	return &problemsv1.AdminListProblemsResponse{Problems: problems}, nil
+}
+
+func toLanguageConfigDomain(cfg *problemsv1.LanguageConfig) (domain.LanguageConfig, error) {
+	language, err := commondto.FromProtoLanguage(cfg.GetLanguage())
+	if err != nil {
+		return domain.LanguageConfig{}, err
+	}
+
+	return domain.LanguageConfig{
+		Language:      language,
+		CodeTemplate:  cfg.GetCodeTemplate(),
+		TestsCode:     cfg.GetTestsCode(),
+		ExpectedTests: cfg.GetExpectedTests(),
+		Limits: domain.ExecutionLimits{
+			TimeLimitMs:   cfg.GetLimits().GetTimeLimitMs(),
+			MemoryLimitMb: cfg.GetLimits().GetMemoryLimitMb(),
+		},
+		UpdatedAt: cfg.GetUpdatedAt().AsTime(),
+	}, nil
+}
+
+func toLanguageConfigProto(cfg domain.LanguageConfig) (*problemsv1.LanguageConfig, error) {
+	language, err := commondto.ToProtoLanguage(cfg.Language)
+	if err != nil {
+		return nil, err
+	}
+	return &problemsv1.LanguageConfig{
+		Language:      language,
+		CodeTemplate:  cfg.CodeTemplate,
+		TestsCode:     cfg.TestsCode,
+		ExpectedTests: cfg.ExpectedTests,
+		Limits: &commonv1.ExecutionLimits{
+			TimeLimitMs:   cfg.Limits.TimeLimitMs,
+			MemoryLimitMb: cfg.Limits.MemoryLimitMb,
+		},
+		UpdatedAt: timestamppb.New(cfg.UpdatedAt),
+	}, nil
 }
