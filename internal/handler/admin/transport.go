@@ -88,7 +88,7 @@ func (h *Handler) ListProblems(ctx context.Context, req *problemsv1.AdminListPro
 	return toAdminListProblemsReponse(problems)
 }
 
-// UpsertLanguageConfig создает конфигурацию языка, привязанную к конкретной задаче
+// UpsertLanguageConfig создает конфигурацию языка, привязанную к конкретной задаче, либо обновляет существующую
 func (h *Handler) UpsertLanguageConfig(ctx context.Context, req *problemsv1.AdminUpsertLanguageConfigRequest) (*problemsv1.LanguageConfig, error) {
 	cfg, err := toLanguageConfigDomain(req.GetConfig())
 	if err != nil {

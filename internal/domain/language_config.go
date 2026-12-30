@@ -12,6 +12,7 @@ type ExecutionLimits struct {
 
 type LanguageConfig struct {
 	ID            uuid.UUID
+	ProblemID     uuid.UUID
 	Language      Language
 	CodeTemplate  string
 	TestsCode     string

@@ -27,7 +27,7 @@ type problemsRepo interface {
 }
 
 type problemsLanguagesRepo interface {
-	UpsertLanguageConfig(ctx context.Context, id uuid.UUID, cfg domain.LanguageConfig) (domain.LanguageConfig, error)
+	UpsertLanguageConfig(ctx context.Context, cfg domain.LanguageConfig) (domain.LanguageConfig, error)
 }
 
 type clock interface {
@@ -106,16 +106,18 @@ func (s *Service) ListProblems(ctx context.Context, filter domain.ProblemFilter,
 	return s.problemsRepo.ListProblems(ctx, filter, limit, offset)
 }
 
-// UpsertLanguageConfig сохраняет конфигурацию языка к проблеме, ID которой валидируется
+// UpsertLanguageConfig сохраняет конфигурацию языка к проблеме, ID которой валидируется.
+// Если конфигурация для задачи и языка существует, обновляет существующую.
 func (s *Service) UpsertLanguageConfig(ctx context.Context, id string, cfg domain.LanguageConfig) (domain.LanguageConfig, error) {
 	parsedID, err := s.idGenerator.Parse(id)
 	if err != nil {
 		msg := fmt.Sprintf("parse id=%s: %v", id, err)
 		return domain.LanguageConfig{}, errs.Validation(msg)
 	}
+	cfg.ProblemID = parsedID
 
 	cfg.ID = s.idGenerator.NewID()
 	cfg.CreatedAt = s.clock.Now()
 
-	return s.problemsLanguagesRepo.UpsertLanguageConfig(ctx, parsedID, cfg)
+	return s.problemsLanguagesRepo.UpsertLanguageConfig(ctx, cfg)
 }

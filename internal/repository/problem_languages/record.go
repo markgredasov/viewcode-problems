@@ -28,6 +28,7 @@ func toDomain(r record) (domain.LanguageConfig, error) {
 
 	return domain.LanguageConfig{
 		ID:            r.ID,
+		ProblemID:     r.ProblemID,
 		Language:      language,
 		CodeTemplate:  r.CodeTemplate,
 		TestsCode:     r.TestsCode,
