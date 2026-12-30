@@ -4,6 +4,7 @@ import (
 	"context"
 
 	"github.com/markgredasov/viewcode-problems/internal/domain"
+	commondto "github.com/markgredasov/viewcode-problems/internal/handler/dto"
 	problemsv1 "github.com/markgredasov/viewcode-problems/pkg/api/v1/problems"
 )
 
@@ -19,6 +20,7 @@ type service interface {
 	ListProblems(ctx context.Context, filter domain.ProblemFilter, pagination domain.Pagination) ([]domain.Problem, error)
 	GetProblem(ctx context.Context, id string) (domain.Problem, error)
 	UpsertLanguageConfig(ctx context.Context, id string, cfg domain.LanguageConfig) (domain.LanguageConfig, error)
+	DeleteLanguageConfig(ctx context.Context, problemID string, language domain.Language) error
 }
 
 // New создает хэндлер запросов администратора по взаимодействию с задачами
@@ -101,4 +103,20 @@ func (h *Handler) UpsertLanguageConfig(ctx context.Context, req *problemsv1.Admi
 	}
 
 	return toLanguageConfigProto(saved)
+}
+
+// DeleteLanguageConfig удаляет конфигурацию языка по ProblemID и Language
+func (h *Handler) DeleteLanguageConfig(
+	ctx context.Context, req *problemsv1.AdminDeleteLanguageConfigRequest,
+) (*problemsv1.AdminDeleteLanguageConfigResponse, error) {
+	language, err := commondto.FromProtoLanguage(req.GetLanguage())
+	if err != nil {
+		return nil, err
+	}
+
+	if err := h.service.DeleteLanguageConfig(ctx, req.GetProblemId(), language); err != nil {
+		return nil, err
+	}
+
+	return &problemsv1.AdminDeleteLanguageConfigResponse{}, nil
 }

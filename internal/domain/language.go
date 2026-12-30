@@ -16,8 +16,8 @@ const (
 	LanguageJavaScript Language = "js"
 	LanguageTypeScript Language = "ts"
 	LanguageCSharp     Language = "csharp"
-	LanguageKotlin     Language = "ko"
-	LanguageSwift      Language = "sw"
+	LanguageKotlin     Language = "kotlin"
+	LanguageSwift      Language = "swift"
 	LanguageRust       Language = "rust"
 )
 

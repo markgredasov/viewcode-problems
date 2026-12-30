@@ -28,6 +28,7 @@ type problemsRepo interface {
 
 type problemsLanguagesRepo interface {
 	UpsertLanguageConfig(ctx context.Context, cfg domain.LanguageConfig) (domain.LanguageConfig, error)
+	DeleteLanguageConfig(ctx context.Context, problemID uuid.UUID, language domain.Language) error
 }
 
 type clock interface {
@@ -120,4 +121,16 @@ func (s *Service) UpsertLanguageConfig(ctx context.Context, id string, cfg domai
 	cfg.CreatedAt = s.clock.Now()
 
 	return s.problemsLanguagesRepo.UpsertLanguageConfig(ctx, cfg)
+}
+
+// DeleteLanguageConfig валидирует и приводит в доменный тип problemID,
+// а также удаляет LanguageConfig из базы данных.
+func (s *Service) DeleteLanguageConfig(ctx context.Context, problemID string, language domain.Language) error {
+	parsedProblemID, err := s.idGenerator.Parse(problemID)
+	if err != nil {
+		msg := fmt.Sprintf("parse problem_id=%s: %v", problemID, err)
+		return errs.Validation(msg)
+	}
+
+	return s.problemsLanguagesRepo.DeleteLanguageConfig(ctx, parsedProblemID, language)
 }
